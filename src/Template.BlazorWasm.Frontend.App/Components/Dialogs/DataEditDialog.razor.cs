@@ -18,8 +18,6 @@ public partial class DataEditDialog
 
     private DataEditForm model = default!;
 
-    private bool saving;
-
     // モデル単位(フィールドに結び付かない)の検証メッセージ
     private IReadOnlyList<string> ModelMessages => editContext.GetValidationMessages(modelField).ToList();
 
@@ -32,9 +30,6 @@ public partial class DataEditDialog
     [Inject]
     public required ApiClient ApiClient { get; set; }
 
-    [Inject]
-    public required INotificationService NotificationService { get; set; }
-
     protected override void OnInitialized()
     {
         model = Content is null ? new DataEditForm() : new DataEditForm { Name = Content.Name, Value = Content.Value };
@@ -43,54 +38,53 @@ public partial class DataEditDialog
         modelField = new FieldIdentifier(model, string.Empty);
     }
 
-    private async Task OnSaveClickAsync()
-    {
-        messageStore.Clear();
-        if (!await editContext.ValidateAsync())
+    private Task OnSaveClickAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
-
-        saving = true;
-        try
-        {
-            if (Content is null)
+            messageStore.Clear();
+            if (!await editContext.ValidateAsync())
             {
-                await ApiClient.DataCreateAsync(new DataCreateRequest(model.Name, model.Value));
-                await NotificationService.ShowSuccessToastAsync("データを作成しました");
-            }
-            else
-            {
-                await ApiClient.DataUpdateAsync(Content.Id, new DataUpdateRequest(model.Name, model.Value));
-                await NotificationService.ShowSuccessToastAsync("データを更新しました");
+                return;
             }
 
-            await Dialog.CloseAsync();
-        }
-        catch (ApiException ex) when (ex.StatusCode == 400)
-        {
-            AddServerErrors(ValidationProblem.ParseErrors(ex.Response));
-        }
-        catch (ApiException ex) when (ex.StatusCode == 409)
-        {
-            messageStore.Add(() => model.Name, "同じ名前のデータが存在します。");
-            editContext.NotifyValidationStateChanged();
-        }
-        catch (ApiException ex) when (ex.StatusCode == 404)
-        {
-            // The entry was deleted meanwhile. Close so that the caller refreshes the list.
-            await NotificationService.ShowErrorToastAsync("対象が存在しません");
-            await Dialog.CloseAsync();
-        }
-        catch (AccessTokenNotAvailableException ex)
-        {
-            ex.Redirect();
-        }
-        finally
-        {
-            saving = false;
-        }
-    }
+            await WriteAsync(async () =>
+            {
+                try
+                {
+                    if (Content is null)
+                    {
+                        await ApiClient.DataCreateAsync(new DataCreateRequest(model.Name, model.Value));
+                        await NotificationService.ShowSuccessToastAsync("データを作成しました");
+                    }
+                    else
+                    {
+                        await ApiClient.DataUpdateAsync(Content.Id, new DataUpdateRequest(model.Name, model.Value));
+                        await NotificationService.ShowSuccessToastAsync("データを更新しました");
+                    }
+
+                    await Dialog.CloseAsync();
+                }
+                catch (ApiException ex) when (ex.StatusCode == 400)
+                {
+                    AddServerErrors(ValidationProblem.ParseErrors(ex.Response));
+                }
+                catch (ApiException ex) when (ex.StatusCode == 409)
+                {
+                    messageStore.Add(() => model.Name, "同じ名前のデータが存在します。");
+                    editContext.NotifyValidationStateChanged();
+                }
+                catch (ApiException ex) when (ex.StatusCode == 404)
+                {
+                    // The entry was deleted meanwhile. Close so that the caller refreshes the list.
+                    await NotificationService.ShowErrorToastAsync("対象が存在しません");
+                    await Dialog.CloseAsync();
+                }
+                catch (AccessTokenNotAvailableException ex)
+                {
+                    ex.Redirect();
+                }
+            });
+        });
 
     private Task OnCancelClickAsync() =>
         Dialog.CancelAsync();

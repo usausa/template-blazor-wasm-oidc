@@ -26,16 +26,13 @@ public partial class DataPage
     [Inject]
     public required IDialogService DialogService { get; set; }
 
-    [Inject]
-    public required INotificationService NotificationService { get; set; }
-
     //--------------------------------------------------------------------------------
     // Initialize
     //--------------------------------------------------------------------------------
 
     protected override void OnInitialized()
     {
-        itemsProvider = async request =>
+        itemsProvider = request => LoadGridAsync(async () =>
         {
             try
             {
@@ -58,7 +55,7 @@ public partial class DataPage
                 ex.Redirect();
                 return GridItemsProviderResult.From(new List<DataListEntry>(), 0);
             }
-        };
+        });
     }
 
     //--------------------------------------------------------------------------------
@@ -75,53 +72,59 @@ public partial class DataPage
     // Create / Edit
     //--------------------------------------------------------------------------------
 
-    private async Task OnCreateClickAsync()
-    {
-        if (await DialogService.ShowEditDialogAsync("データ作成", null))
+    private Task OnCreateClickAsync() =>
+        RunAsync(async () =>
         {
-            await grid.RefreshDataAsync();
-        }
-    }
+            if (await DialogService.ShowEditDialogAsync("データ作成", null))
+            {
+                await grid.RefreshDataAsync();
+            }
+        });
 
-    private async Task OnEditClickAsync(DataListEntry entry)
-    {
-        if (await DialogService.ShowEditDialogAsync("データ編集", entry))
+    private Task OnEditClickAsync(DataListEntry entry) =>
+        RunAsync(async () =>
         {
-            await grid.RefreshDataAsync();
-        }
-    }
+            if (await DialogService.ShowEditDialogAsync("データ編集", entry))
+            {
+                await grid.RefreshDataAsync();
+            }
+        });
 
     //--------------------------------------------------------------------------------
     // Delete
     //--------------------------------------------------------------------------------
 
-    private async Task OnDeleteClickAsync(DataListEntry entry)
-    {
-        var result = await DialogService.ShowConfirmationAsync($"{entry.Name} を削除します。よろしいですか?", title: "削除確認", primaryButton: "削除", secondaryButton: "キャンセル");
-        if (result.Cancelled)
+    private Task OnDeleteClickAsync(DataListEntry entry) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var result = await DialogService.ShowConfirmationAsync($"{entry.Name} を削除します。よろしいですか?", title: "削除確認", primaryButton: "削除", secondaryButton: "キャンセル");
+            if (result.Cancelled)
+            {
+                return;
+            }
 
-        try
-        {
-            await ApiClient.DataDeleteAsync(entry.Id);
+            await WriteAsync(async () =>
+            {
+                try
+                {
+                    await ApiClient.DataDeleteAsync(entry.Id);
 
-            await NotificationService.ShowSuccessToastAsync("データを削除しました");
-            await grid.RefreshDataAsync();
-        }
-        catch (ApiException ex) when (ex.StatusCode == 403)
-        {
-            await NotificationService.ShowErrorToastAsync("削除の権限がありません");
-        }
-        catch (ApiException ex) when (ex.StatusCode == 404)
-        {
-            await NotificationService.ShowErrorToastAsync("対象が存在しません");
-            await grid.RefreshDataAsync();
-        }
-        catch (AccessTokenNotAvailableException ex)
-        {
-            ex.Redirect();
-        }
-    }
+                    await NotificationService.ShowSuccessToastAsync("データを削除しました");
+                    await grid.RefreshDataAsync();
+                }
+                catch (ApiException ex) when (ex.StatusCode == 403)
+                {
+                    await NotificationService.ShowErrorToastAsync("削除の権限がありません");
+                }
+                catch (ApiException ex) when (ex.StatusCode == 404)
+                {
+                    await NotificationService.ShowErrorToastAsync("対象が存在しません");
+                    await grid.RefreshDataAsync();
+                }
+                catch (AccessTokenNotAvailableException ex)
+                {
+                    ex.Redirect();
+                }
+            });
+        });
 }

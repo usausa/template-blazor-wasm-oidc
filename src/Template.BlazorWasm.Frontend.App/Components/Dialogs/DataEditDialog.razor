@@ -3,6 +3,7 @@
         <EditForm EditContext="editContext">
             <DataAnnotationsValidator />
             <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+                <ErrorBanner Message="@ErrorMessage" />
                 <FluentTextInput @bind-Value="model.Name" Label="名前" MaxLength="@Length.Name" Width="100%" />
                 <FluentNumberInput @bind-Value="model.Value" Label="値" Min="0" Max="999999999" Width="100%" />
                 <ListItem Items="ModelMessages" Context="message">
@@ -15,7 +16,7 @@
     </ChildContent>
 
     <ActionTemplate>
-        <FluentButton Appearance="ButtonAppearance.Primary" Loading="saving" OnClick="OnSaveClickAsync">保存</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Primary" Loading="IsBusy" OnClick="OnSaveClickAsync">保存</FluentButton>
         <FluentButton Appearance="ButtonAppearance.Default" OnClick="OnCancelClickAsync">キャンセル</FluentButton>
     </ActionTemplate>
 </FluentDialogBody>
