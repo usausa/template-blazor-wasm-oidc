@@ -26,13 +26,16 @@ public partial class DataPage
     [Inject]
     public required IDialogService DialogService { get; set; }
 
+    [Inject]
+    public required INotificationService NotificationService { get; set; }
+
     //--------------------------------------------------------------------------------
     // Initialize
     //--------------------------------------------------------------------------------
 
     protected override void OnInitialized()
     {
-        itemsProvider = request => LoadGridAsync(async () =>
+        itemsProvider = async request =>
         {
             try
             {
@@ -55,7 +58,7 @@ public partial class DataPage
                 ex.Redirect();
                 return GridItemsProviderResult.From(new List<DataListEntry>(), 0);
             }
-        });
+        };
     }
 
     //--------------------------------------------------------------------------------

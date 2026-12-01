@@ -1,26 +1,12 @@
 namespace Template.BlazorWasm.Frontend.App.Components;
 
 using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.Logging;
-using Microsoft.FluentUI.AspNetCore.Components;
 
 public abstract class AppComponentBase : ComponentBase, IDisposable
 {
-    private const string LoadFailedMessage = "読み込めませんでした";
-
-    private const string WriteFailedMessage = "処理できませんでした";
-
     private List<IDisposable>? disposables;
 
     private CancellationTokenSource? cancellation;
-
-    private bool gridFailed;
-
-    [Inject]
-    public required ILogger<AppComponentBase> Logger { get; set; }
-
-    [Inject]
-    public required INotificationService NotificationService { get; set; }
 
     protected ICollection<IDisposable> Disposables => disposables ??= [];
 
@@ -31,8 +17,6 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
     protected bool IsRunning { get; private set; }
 
     protected bool IsBusy => IsLoading || IsRunning || Busy;
-
-    protected string? ErrorMessage { get; set; }
 
     protected CancellationToken CancellationToken => (cancellation ??= new CancellationTokenSource()).Token;
 
@@ -88,16 +72,9 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
     protected async Task LoadAsync(Func<Task> load)
     {
         IsLoading = true;
-        ErrorMessage = null;
-        gridFailed = false;
         try
         {
             await load();
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            Logger.ErrorPageLoadFailed(ex);
-            ErrorMessage = LoadFailedMessage;
         }
         finally
         {
@@ -105,35 +82,9 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
         }
     }
 
-    protected async ValueTask<GridItemsProviderResult<T>> LoadGridAsync<T>(Func<Task<GridItemsProviderResult<T>>> load)
-    {
-        try
-        {
-            var result = await load();
-            if (gridFailed)
-            {
-                gridFailed = false;
-                ErrorMessage = null;
-                StateHasChanged();
-            }
-
-            return result;
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            Logger.ErrorPageLoadFailed(ex);
-            gridFailed = true;
-            ErrorMessage = LoadFailedMessage;
-            StateHasChanged();
-            return GridItemsProviderResult.From<T>([], 0);
-        }
-    }
-
     protected async Task WriteAsync(Func<Task> operation, Func<Task>? reload = null)
     {
         IsRunning = true;
-        ErrorMessage = null;
-        gridFailed = false;
         try
         {
             await operation();
@@ -141,12 +92,6 @@ public abstract class AppComponentBase : ComponentBase, IDisposable
             {
                 await reload();
             }
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            Logger.ErrorPageWriteFailed(ex);
-            ErrorMessage = WriteFailedMessage;
-            await NotificationService.ShowErrorToastAsync(WriteFailedMessage);
         }
         finally
         {

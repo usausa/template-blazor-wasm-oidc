@@ -6,8 +6,6 @@
 <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
     <FluentText As="TextTag.H4" Size="TextSize.Size500" Weight="TextWeight.Semibold">データ一覧</FluentText>
 
-    <ErrorBanner Message="@ErrorMessage" />
-
     <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Bottom">
         <FluentTextInput @bind-Value="searchName" Label="名前" MaxLength="@Length.Name" />
         <FluentButton Appearance="ButtonAppearance.Primary" OnClick="OnSearchClickAsync">検索</FluentButton>

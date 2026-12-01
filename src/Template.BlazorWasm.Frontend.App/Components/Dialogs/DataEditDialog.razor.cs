@@ -30,6 +30,9 @@ public partial class DataEditDialog
     [Inject]
     public required ApiClient ApiClient { get; set; }
 
+    [Inject]
+    public required INotificationService NotificationService { get; set; }
+
     protected override void OnInitialized()
     {
         model = Content is null ? new DataEditForm() : new DataEditForm { Name = Content.Name, Value = Content.Value };
