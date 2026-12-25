@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>テンプレート</title>
     <base href="/" />
-    <link rel="preload" id="webassembly" />
 
     <!-- ランタイムダウンロード中にIdPホストへの接続(DNS+TCP+TLS)を先行確立する。IdP変更時はホストを更新すること -->
     <link rel="preconnect" href="http://localhost:8180" crossorigin />
@@ -15,7 +14,6 @@
     <link rel="stylesheet" href="css/app.css" />
     <link rel="stylesheet" href="Template.BlazorWasm.Frontend.App.styles.css" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <script type="importmap"></script>
 </head>
 
 <body>
@@ -35,7 +33,7 @@
     </div>
 
     <script src="_content/Microsoft.AspNetCore.Components.WebAssembly.Authentication/AuthenticationService.js"></script>
-    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <script src="_framework/blazor.webassembly.js"></script>
 </body>
 
 </html>
