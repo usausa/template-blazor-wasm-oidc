@@ -4,8 +4,6 @@ public static class ValidationProblem
 {
     private static readonly Dictionary<string, string[]> Empty = [];
 
-    // The errors part of a validation ProblemDetails (400 from the API's AddValidation()).
-    // Keys are the request property names in camelCase.
     public static IReadOnlyDictionary<string, string[]> ParseErrors(string? response)
     {
         if (String.IsNullOrEmpty(response))
