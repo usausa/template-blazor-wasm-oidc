@@ -41,7 +41,7 @@ public partial class DataPage
             {
                 var page = request.StartIndex / pagination.ItemsPerPage;
 
-                // 並べ替えはサーバー側で行うため、グリッドが選んだ列と昇降をAPIへ渡す
+                // Sort
                 var sorted = request.GetSortByProperties().FirstOrDefault();
                 var result = await ApiClient.DataListAsync(
                     searchName,
@@ -54,7 +54,7 @@ public partial class DataPage
             }
             catch (AccessTokenNotAvailableException ex)
             {
-                // セッション失効時は対話ログインへ誘導する
+                // Session expired
                 ex.Redirect();
                 return GridItemsProviderResult.From(new List<DataListEntry>(), 0);
             }

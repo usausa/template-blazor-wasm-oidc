@@ -1,6 +1,5 @@
 namespace Template.BlazorWasm.Frontend.App.Infrastructure.Authentication;
 
-// Keycloakはレルムロールをrealm_access({"roles":[...]})クレームで運ぶため、ロール名の抽出を共通化する
 public static class KeycloakRealmRoles
 {
     public static IReadOnlyList<string> Parse(JsonElement realmAccess)

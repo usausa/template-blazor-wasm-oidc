@@ -2,8 +2,6 @@ namespace Template.BlazorWasm.Backend.Host.Application.Authentication;
 
 using System.Text.Json;
 
-// Keycloakのアクセストークンはレルムロールをrealm_access({"roles":[...]})で運ぶため、
-// 認可ポリシーが参照するroleクレームへ展開する。IdPを変更する場合はここを差し替える
 public static class KeycloakClaims
 {
     public static void MapRealmRoles(ClaimsIdentity identity)
@@ -33,7 +31,7 @@ public static class KeycloakClaims
         }
         catch (JsonException)
         {
-            // 不正な形式のクレームはロールなしとして扱う
+            // Ignore
         }
     }
 }

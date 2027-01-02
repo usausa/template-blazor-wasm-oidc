@@ -11,7 +11,6 @@ using Microsoft.IdentityModel.Tokens;
 
 public sealed class TestApplicationFactory : WebApplicationFactory<Program>
 {
-    // IdPディスカバリを行わないテスト用のイシュア/署名鍵(実運用はAuthorityのディスカバリで解決される)
     private const string Issuer = "http://localhost:8180/realms/template";
 
     private const string Audience = "template-blazor-wasm";
@@ -32,7 +31,6 @@ public sealed class TestApplicationFactory : WebApplicationFactory<Program>
         builder.UseSetting("Auth:Audience", Audience);
         builder.UseSetting("Auth:RequireHttpsMetadata", "false");
 
-        // IdPメタデータの取得を行わず、テスト用署名鍵でトークンを検証する
         builder.ConfigureTestServices(static services =>
         {
             services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, static options =>
@@ -43,7 +41,6 @@ public sealed class TestApplicationFactory : WebApplicationFactory<Program>
         });
     }
 
-    // Keycloakのクレーム設計(preferred_username / realm_access.roles)を模したトークンを発行する
     public static string CreateToken(string name, params string[] roles)
     {
         var descriptor = new SecurityTokenDescriptor

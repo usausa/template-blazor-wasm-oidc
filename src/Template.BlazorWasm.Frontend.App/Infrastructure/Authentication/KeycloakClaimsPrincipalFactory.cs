@@ -2,7 +2,6 @@ namespace Template.BlazorWasm.Frontend.App.Infrastructure.Authentication;
 
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication.Internal;
 
-// Keycloakのrealm_accessクレームをroleクレームへ展開する(UserOptions.RoleClaim="role"で参照される)
 public sealed class KeycloakClaimsPrincipalFactory : AccountClaimsPrincipalFactory<RemoteUserAccount>
 {
     public KeycloakClaimsPrincipalFactory(IAccessTokenProviderAccessor accessor)
@@ -10,7 +9,6 @@ public sealed class KeycloakClaimsPrincipalFactory : AccountClaimsPrincipalFacto
     {
     }
 
-    // accountは基底の注釈に反して未認証時にnullが渡されるため、null許容で受ける
     public override async ValueTask<ClaimsPrincipal> CreateUserAsync(RemoteUserAccount? account, RemoteAuthenticationUserOptions options)
     {
         var user = await base.CreateUserAsync(account!, options);

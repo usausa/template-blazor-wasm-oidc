@@ -6,8 +6,6 @@ using System.Reflection;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.FluentUI.AspNetCore.Components;
 
-// Saves inside the dialog so that errors from the API (validation, duplicate name) are shown on the
-// fields and the user can correct the input without reopening the dialog.
 public partial class DataEditDialog
 {
     private EditContext editContext = default!;
@@ -18,7 +16,6 @@ public partial class DataEditDialog
 
     private DataEditForm model = default!;
 
-    // モデル単位(フィールドに結び付かない)の検証メッセージ
     private IReadOnlyList<string> ModelMessages => editContext.GetValidationMessages(modelField).ToList();
 
     [Parameter]
@@ -92,7 +89,6 @@ public partial class DataEditDialog
     private Task OnCancelClickAsync() =>
         Dialog.CancelAsync();
 
-    // Field names come back in camelCase; unknown ones are shown at the model level
     private void AddServerErrors(IReadOnlyDictionary<string, string[]> errors)
     {
         foreach (var (field, messages) in errors)
@@ -109,7 +105,6 @@ public partial class DataEditDialog
     // Form
     //--------------------------------------------------------------------------------
 
-    // Same rules as the Backend contracts. The dialog validates these before calling the API.
     internal sealed class DataEditForm
     {
         [Required(ErrorMessage = "名前を入力してください。")]

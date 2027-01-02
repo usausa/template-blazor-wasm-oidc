@@ -5,10 +5,6 @@
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
 
-  <!-- 配信サイズ方針(明文化):
-       - 圧縮(br/gz)は発行時に自動生成され、ホスト側の静的ファイル配信がそのまま利用する
-       - InvariantGlobalization / InvariantTimezone は日本語業務(全角照合・タイムゾーン表示)では不採用
-       - RunAOTCompilation は起動高速化と引き換えにダウンロードサイズとビルド時間が増えるため既定OFF(必要時にopt-in) -->
   <PropertyGroup>
     <InvariantGlobalization>false</InvariantGlobalization>
     <InvariantTimezone>false</InvariantTimezone>
@@ -35,8 +31,7 @@
     <ProjectReference Include="..\Template.BlazorWasm.Domain\Template.BlazorWasm.Domain.csproj" />
   </ItemGroup>
 
-  <!-- Backend.Hostのビルドでopenapiドキュメントが更新されたらAPIクライアントを再生成する -->
-  <!-- ドキュメントはBackend.Hostのobj配下(ソース管理対象外)に出力されるため、未生成のクローン直後は再生成をスキップする -->
+  <!-- Regenerate API client -->
   <PropertyGroup>
     <OpenApiDocumentPath>..\Template.BlazorWasm.Backend.Host\obj\v1.json</OpenApiDocumentPath>
   </PropertyGroup>
@@ -44,7 +39,6 @@
   <Target Name="GenerateApiClient" BeforeTargets="BeforeCompile" Condition="Exists('$(OpenApiDocumentPath)')" Inputs="$(OpenApiDocumentPath);nswag.json" Outputs="Services\ApiClient.g.cs">
     <Exec Command="$(NSwagExe_Net110) run nswag.json" WorkingDirectory="$(ProjectDir)" />
 
-    <!-- 初回生成時(グロブ評価後)でも同一ビルドでコンパイル対象に含める -->
     <ItemGroup>
       <Compile Remove="Services\ApiClient.g.cs" />
       <Compile Include="Services\ApiClient.g.cs" />

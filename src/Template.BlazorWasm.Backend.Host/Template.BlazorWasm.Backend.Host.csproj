@@ -9,15 +9,13 @@
     <SelfContained>true</SelfContained>
   </PropertyGroup>
 
-  <!-- NSwagクライアント生成用にOpenAPIドキュメントをビルド時出力(出力先は既定のobj配下=ソース管理対象外) -->
+  <!-- OpenAPI document -->
   <PropertyGroup>
-    <!-- NSwag.AspNetCoreがビルド時生成を既定で無効化するため明示的に有効化 -->
     <OpenApiGenerateDocumentsOnBuild>true</OpenApiGenerateDocumentsOnBuild>
-    <!-- 出力ファイル名を既定のプロジェクト名からv1に変更(nswag.jsonの入力と一致させる) -->
     <OpenApiGenerateDocumentsOptions>--file-name v1</OpenApiGenerateDocumentsOptions>
   </PropertyGroup>
 
-  <!-- アプリがStartup時にカレントディレクトリを変更するため、生成キャッシュの相対パスを絶対パス化 -->
+  <!-- OpenAPI cache path -->
   <Target Name="ResolveOpenApiDocumentsCachePath" BeforeTargets="GenerateOpenApiDocuments">
     <PropertyGroup>
       <_OpenApiDocumentsCache Condition=" !$([System.IO.Path]::IsPathRooted('$(_OpenApiDocumentsCache)')) ">$(MSBuildProjectDirectory)\$(_OpenApiDocumentsCache)</_OpenApiDocumentsCache>
@@ -57,6 +55,8 @@
     <PackageReference Include="Usa.Smart.Core" Version="3.5.0" />
     <PackageReference Include="Usa.Smart.Mapper" Version="1.2.0" />
     <PackageReference Include="Usa.Smart.Data.Accessor.Extensions.DependencyInjection" Version="3.7.0" />
+    <!-- Transitive pin: GHSA-r5w3-c3gf-w53h / CVE-2026-142212 (NSwag.AspNetCore 14.8.0 references 16.3.0), remove when it references 18.1.2 or later -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <ItemGroup>

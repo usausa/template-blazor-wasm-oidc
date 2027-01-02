@@ -13,7 +13,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 // System
 builder.Services.AddSingleton(TimeProvider.System);
 
-// Authentication (OIDC 認可コード+PKCE。IdP設定は wwwroot/appsettings.json)
+// Authentication
 builder.Services.AddOidcAuthentication(options =>
     {
         builder.Configuration.Bind("Oidc", options.ProviderOptions);
@@ -23,7 +23,7 @@ builder.Services.AddOidcAuthentication(options =>
     .AddAccountClaimsPrincipalFactory<KeycloakClaimsPrincipalFactory>();
 builder.Services.AddCascadingAuthenticationState();
 
-// API client (トークンはベースアドレス配下のリクエストにのみ付与)
+// API client
 builder.Services.AddScoped(static p =>
 {
     var handler = new AuthorizationMessageHandler(
